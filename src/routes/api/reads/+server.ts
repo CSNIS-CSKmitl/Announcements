@@ -1,6 +1,7 @@
 import { json } from "@sveltejs/kit";
 import { createHash } from "node:crypto";
 import { getAdmin, sourceIp } from "$lib/server/pocketbase-admin";
+import { jsonErrorResponse, logError } from "$lib/server/error";
 import type { RequestHandler } from "./$types";
 
 const SITE_ID_MAP: Record<string, string> = {
@@ -23,9 +24,16 @@ const SITE_ID_MAP: Record<string, string> = {
   "ai-passport": "pdvl438335wuv5h",
 };
 
-export const GET: RequestHandler = async ({ locals }) => {
+export const GET: RequestHandler = async (event) => {
+  const { locals } = event;
   if (!locals.user || !locals.user.isAdmin) {
-    return json({ message: "Forbidden" }, { status: 403 });
+    return jsonErrorResponse({
+      status: 403,
+      code: "FORBIDDEN",
+      message: "บัญชีนี้ไม่มีสิทธิ์เข้าถึงสถิติการอ่าน",
+      event,
+      headers: { "Cache-Control": "no-store" },
+    });
   }
   const client = (await getAdmin()) ?? locals.pb;
   try {
@@ -40,15 +48,26 @@ export const GET: RequestHandler = async ({ locals }) => {
   } catch (cause) {
     const status = (cause as { status?: number })?.status;
     if (status === 404 || status === 403) {
+      logError("announcement_reads collection unavailable or restricted", {
+        level: "warn",
+        code: status === 404 ? "READS_COLLECTION_MISSING" : "READS_ACCESS_DENIED",
+        status,
+        cause,
+        event,
+      });
       return json(
         { reads: [], configured: false },
         { headers: { "Cache-Control": "no-store" } },
       );
     }
-    return json(
-      { reads: [], configured: false, error: "ไม่สามารถโหลดสถิติการอ่านได้" },
-      { status: 200, headers: { "Cache-Control": "no-store" } },
-    );
+    return jsonErrorResponse({
+      status: 500,
+      code: "READS_FETCH_FAILED",
+      message: "ไม่สามารถโหลดสถิติการอ่านได้",
+      cause,
+      event,
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 };
 
@@ -56,11 +75,14 @@ export const POST: RequestHandler = async (event) => {
   let payload: Record<string, unknown> = {};
   try {
     payload = (await event.request.json()) as Record<string, unknown>;
-  } catch {
-    return json(
-      { ok: false, message: "ข้อมูล JSON ไม่ถูกต้อง" },
-      { status: 400 },
-    );
+  } catch (cause) {
+    return jsonErrorResponse({
+      status: 400,
+      code: "INVALID_JSON",
+      message: "ข้อมูล JSON ไม่ถูกต้อง",
+      cause,
+      event,
+    });
   }
 
   const announcement = String(payload.announcement || payload.id || "").trim();
@@ -79,10 +101,12 @@ export const POST: RequestHandler = async (event) => {
       : event.locals.user?.id || undefined;
 
   if (!announcement || !/^[a-zA-Z0-9_-]{1,32}$/.test(announcement)) {
-    return json(
-      { ok: false, message: "รหัสประกาศไม่ถูกต้อง" },
-      { status: 400 },
-    );
+    return jsonErrorResponse({
+      status: 400,
+      code: "INVALID_ANNOUNCEMENT_ID",
+      message: "รหัสประกาศไม่ถูกต้อง",
+      event,
+    });
   }
 
   const rawViewer =
@@ -109,6 +133,13 @@ export const POST: RequestHandler = async (event) => {
     const status = (cause as { status?: number })?.status;
     // 404 = announcement_reads collection not yet set up; 400 = already recorded (unique index)
     if (status === 404) {
+      logError("announcement_reads collection not yet set up", {
+        level: "warn",
+        code: "READS_COLLECTION_MISSING",
+        status,
+        cause,
+        event,
+      });
       return json({ ok: true, recorded: false, configured: false });
     }
     if (status === 400) {
@@ -119,6 +150,12 @@ export const POST: RequestHandler = async (event) => {
         configured: true,
       });
     }
-    return json({ ok: true, recorded: false, configured: false });
+    return jsonErrorResponse({
+      status: 500,
+      code: "READ_RECORD_FAILED",
+      message: "ไม่สามารถบันทึกสถิติการอ่านได้",
+      cause,
+      event,
+    });
   }
 };

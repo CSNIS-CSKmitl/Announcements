@@ -2,6 +2,7 @@ import PocketBase from "pocketbase";
 import { env } from "$env/dynamic/private";
 import type { RequestEvent } from "@sveltejs/kit";
 import { resolveClientIp } from "./client-ip.mjs";
+import { logError } from "$lib/server/error";
 
 let admin: PocketBase | null = null;
 let authenticatedAt = 0;
@@ -42,10 +43,11 @@ export async function writeAdminAction(input: {
       metadata: input.metadata ?? {},
     });
   } catch (error) {
-    console.warn(
-      "Unable to store admin action:",
-      error instanceof Error ? error.message : error,
-    );
+    logError("Unable to store admin action", {
+      level: "warn",
+      code: "ADMIN_ACTION_LOG_FAILED",
+      cause: error,
+    });
   }
 }
 
@@ -68,10 +70,11 @@ export async function getAdmin(): Promise<PocketBase | null> {
     authenticatedAt = Date.now();
     return client;
   } catch (error) {
-    console.warn(
-      "PocketBase admin auth failed:",
-      error instanceof Error ? error.message : error,
-    );
+    logError("PocketBase admin auth failed", {
+      level: "warn",
+      code: "PB_ADMIN_AUTH_FAILED",
+      cause: error,
+    });
     admin = null;
     return null;
   }

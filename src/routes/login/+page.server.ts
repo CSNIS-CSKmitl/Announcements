@@ -1,6 +1,8 @@
 import { fail, redirect } from "@sveltejs/kit";
 import { resolveUser, persistSession } from "$lib/server/session";
+import { logError } from "$lib/server/error";
 import type { Actions, PageServerLoad } from "./$types";
+
 export const load: PageServerLoad = async ({ locals }) => {
   if (locals.user?.isAdmin) redirect(303, "/");
   let oidc = false;
@@ -9,8 +11,14 @@ export const load: PageServerLoad = async ({ locals }) => {
     oidc = !!methods.oauth2?.providers.some(
       (provider) => provider.name === "oidc",
     );
-  } catch {
+  } catch (cause) {
     /* Password sign-in still available. */
+    logError("Failed to list OAuth methods on login page", {
+      level: "warn",
+      code: "AUTH_METHODS_UNAVAILABLE",
+      requestId: locals.requestId,
+      cause,
+    });
   }
   return { oidc };
 };
@@ -37,7 +45,14 @@ export const actions: Actions = {
         });
       }
       persistSession(event);
-    } catch {
+    } catch (cause) {
+      logError("Password login failed", {
+        level: "warn",
+        code: "LOGIN_FAILED",
+        status: 401,
+        cause,
+        event,
+      });
       return fail(401, {
         error: "เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจสอบบัญชีและการเชื่อมต่อ",
         identity,

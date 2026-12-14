@@ -8,6 +8,7 @@
   import { Spinner } from "$lib/components/ui/spinner";
   import { ShieldCheck, ArrowRight } from "@lucide/svelte";
   import { toast } from "$lib/toast";
+  import { extractErrorMessage } from "$lib/error";
   import type { PageData, ActionData } from "./$types";
   let { data, form }: { data: PageData; form: ActionData } = $props();
   let pending = $state(false);
@@ -31,13 +32,16 @@
             try {
               await update();
               if (result.type === "failure") {
-                const msg =
-                  result.data && typeof result.data === "object" && "error" in result.data
-                    ? String(result.data.error || "")
-                    : "";
-                toast.error(msg || "เข้าสู่ระบบไม่สำเร็จ");
+                toast.error(
+                  extractErrorMessage(result.data, "เข้าสู่ระบบไม่สำเร็จ"),
+                );
               } else if (result.type === "error") {
-                toast.error("เกิดข้อผิดพลาดในการเข้าสู่ระบบ");
+                toast.error(
+                  extractErrorMessage(
+                    result.error,
+                    "เกิดข้อผิดพลาดในการเข้าสู่ระบบ",
+                  ),
+                );
               }
             } finally {
               pending = false;
@@ -48,7 +52,10 @@
       >
         {#if form?.error}<Alert.Root variant="destructive"
             ><Alert.Title>เข้าสู่ระบบไม่สำเร็จ</Alert.Title><Alert.Description
-              >{form.error}</Alert.Description
+              >{extractErrorMessage(
+                form.error,
+                "เข้าสู่ระบบไม่สำเร็จ",
+              )}</Alert.Description
             ></Alert.Root
           >{/if}
         <Field.FieldGroup

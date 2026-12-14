@@ -23,6 +23,7 @@
     CardTitle,
   } from "$lib/components/ui/card";
   import { toast } from "$lib/toast";
+  import { extractErrorMessage } from "$lib/error";
 
   type Service = {
     name: string;
@@ -82,7 +83,7 @@
       type: "Infrastructure",
       status: "พร้อมใช้งาน",
       icon: Printer,
-      tone: "bg-slate-100 text-slate-700 dark:bg-slate-500/15 dark:text-slate-300",
+      tone: "bg-muted text-muted-foreground",
     },
   ];
 
@@ -119,8 +120,9 @@
     try {
       await new Promise((resolve) => setTimeout(resolve, 350));
       toast.success("อัปเดตสถานะระบบล่าสุดแล้ว");
-    } catch {
-      toast.error("โหลดรายการระบบไม่สำเร็จ");
+    } catch (cause) {
+      console.error("Failed to refresh services:", cause);
+      toast.error(extractErrorMessage(cause, "โหลดรายการระบบไม่สำเร็จ"));
     } finally {
       loading = false;
     }

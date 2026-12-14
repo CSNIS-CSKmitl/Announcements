@@ -1,6 +1,7 @@
 <script lang="ts">
   import '../app.css';
   import { version } from '$app/environment';
+  import { onNavigate } from '$app/navigation';
   import { page } from '$app/state';
   import { fly } from 'svelte/transition';
   import { LogOut, CheckCircle2, AlertCircle, Info, X } from '@lucide/svelte';
@@ -8,9 +9,22 @@
   import { toast } from '$lib/toast';
   import type { LayoutData } from './$types';
   import type { Snippet } from 'svelte';
-  import LegalConsent from '$lib/components/LegalConsent.svelte';
+  import { LegalConsent } from '$lib/components/legal';
   let { data, children }: { data: LayoutData; children: Snippet } = $props();
   let isLegalPage = $derived(['/privacy', '/terms'].includes(page.url.pathname.replace(/\/$/, '')));
+
+  onNavigate((navigation) => {
+    if (typeof document === 'undefined' || !document.startViewTransition) return;
+    if (navigation.from?.url.pathname === navigation.to?.url.pathname) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    return new Promise((resolve) => {
+      document.startViewTransition(async () => {
+        resolve();
+        await navigation.complete;
+      });
+    });
+  });
 </script>
 <svelte:head><title>Announcements — ศูนย์ประกาศกลาง</title><meta name="robots" content="noindex" /><link rel="icon" type="image/png" href="/logocs.png" /></svelte:head>
 <div class="flex min-h-screen flex-col bg-background text-foreground">
@@ -45,7 +59,7 @@
       <div
         transition:fly={{ y: -24, duration: 220 }}
         class="pointer-events-auto flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm shadow-lg backdrop-blur-md {item.kind === 'error'
-          ? 'border-destructive/30 bg-destructive text-white'
+          ? 'border-destructive/30 bg-destructive text-destructive-foreground'
           : item.kind === 'success'
             ? 'border-emerald-600/30 bg-emerald-600 text-white'
             : 'border-border bg-card/95 text-foreground'}"

@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { enhance } from "$app/forms";
   import { invalidateAll } from "$app/navigation";
   import * as Card from "$lib/components/ui/card";
   import * as Alert from "$lib/components/ui/alert";
@@ -8,30 +7,21 @@
   import * as Select from "$lib/components/ui/select";
   import { Input } from "$lib/components/ui/input";
   import { Button } from "$lib/components/ui/button";
-  import { Badge } from "$lib/components/ui/badge";
-  import { Spinner } from "$lib/components/ui/spinner";
   import { toast } from "$lib/toast";
+  import { extractErrorMessage } from "$lib/error";
+  import { Plus, RefreshCw, Megaphone } from "@lucide/svelte";
   import {
-    Plus,
-    RefreshCw,
-    Pencil,
-    Archive,
-    Globe,
-    Megaphone,
-  } from "@lucide/svelte";
-  import AnnouncementEditor from "$lib/components/AnnouncementEditor.svelte";
-  import AnnouncementStats from "$lib/components/AnnouncementStats.svelte";
+    AnnouncementEditor,
+    AnnouncementCard,
+    AnnouncementListSkeleton,
+  } from "$lib/components/announcements";
+  import { AnnouncementStats } from "$lib/components/stats";
   import {
     filterAnnouncements,
     type DrilldownFilter,
     type TimeRange,
   } from "$lib/stats.mjs";
-  import {
-    displayState,
-    targetLabel,
-    priorityLabels,
-    type Announcement,
-  } from "$lib/types";
+  import type { Announcement } from "$lib/types";
   import type { PageData, ActionData } from "./$types";
 
   let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -105,8 +95,15 @@
       await invalidateAll();
       now = Date.now();
       if (notify) toast.success("อัปเดตข้อมูลประกาศล่าสุดแล้ว");
-    } catch {
-      if (notify) toast.error("รีเฟรชข้อมูลไม่สำเร็จ กรุณาลองอีกครั้ง");
+    } catch (cause) {
+      console.error("Failed to refresh announcements:", cause);
+      if (notify)
+        toast.error(
+          extractErrorMessage(
+            cause,
+            "รีเฟรชข้อมูลไม่สำเร็จ กรุณาลองอีกครั้ง",
+          ),
+        );
     } finally {
       refreshing = false;
     }
@@ -121,14 +118,17 @@
         }).format(new Date(value))
       : "";
   }
-
 </script>
 
 <div class="flex flex-col gap-6">
   <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
     <div class="flex flex-col gap-1.5">
-      <span class="font-mono text-xs text-primary">CS KMITL · ศูนย์ประกาศกลาง</span>
-      <h1 class="text-2xl font-semibold tracking-tight text-foreground">จัดการและเผยแพร่ข่าวสาร</h1>
+      <span class="font-mono text-xs text-primary"
+        >CS KMITL · ศูนย์ประกาศกลาง</span
+      >
+      <h1 class="text-2xl font-semibold tracking-tight text-foreground">
+        จัดการและเผยแพร่ข่าวสาร
+      </h1>
       <p class="text-xs leading-relaxed text-muted-foreground">
         จัดการข่าวสารสำคัญ เลือกปลายทางระบบเป้าหมาย และกำหนดกรอบเวลาแสดงผล
       </p>
@@ -136,7 +136,8 @@
     <Button
       onclick={() => edit(null)}
       disabled={data.setupRequired || !!data.loadError}
-      class="h-9 px-4 text-xs font-medium"><Plus data-icon="inline-start" />สร้างประกาศใหม่</Button
+      class="h-9 px-4 text-xs font-medium"
+      ><Plus data-icon="inline-start" />สร้างประกาศใหม่</Button
     >
   </div>
   {#if data.setupRequired}<Alert.Root
@@ -196,13 +197,17 @@
           onclick={() => refresh(true)}
           disabled={refreshing}
           aria-label="โหลดประกาศใหม่"
-          class="h-9 text-xs font-medium"><RefreshCw data-icon="inline-start" class={refreshing ? "animate-spin" : ""} />รีเฟรช</Button
+          class="h-9 text-xs font-medium"
+          ><RefreshCw
+            data-icon="inline-start"
+            class={refreshing ? "animate-spin" : ""}
+          />รีเฟรช</Button
         >
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-        <p>
-          {visible.length} รายการ · เวลาประเทศไทย
-        </p>
+      <div
+        class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"
+      >
+        <p>{visible.length} รายการ · เวลาประเทศไทย</p>
         {#if filter !== "all" || range !== "all" || search}
           <button
             type="button"
@@ -218,144 +223,36 @@
         {/if}
       </div>
       {#if refreshing && visible.length === 0}
-        <div class="flex flex-col gap-4" aria-busy="true" aria-label="กำลังโหลดรายการประกาศ">
-          {#each Array(3) as _, i (i)}
-            <Card.Root class="animate-pulse">
-              <Card.Header>
-                <div class="mb-2 flex items-center gap-2">
-                  <div class="h-5 w-16 rounded-full bg-muted"></div>
-                  <div class="h-5 w-20 rounded-full bg-muted"></div>
-                </div>
-                <div class="h-5 w-2/3 rounded bg-muted"></div>
-                <div class="mt-2 h-3.5 w-40 rounded bg-muted"></div>
-              </Card.Header>
-              <Card.Content>
-                <div class="space-y-2">
-                  <div class="h-3.5 w-full rounded bg-muted"></div>
-                  <div class="h-3.5 w-5/6 rounded bg-muted"></div>
-                </div>
-                <div class="mt-4 h-3 w-52 rounded bg-muted"></div>
-              </Card.Content>
-              <Card.Footer class="justify-between gap-3">
-                <div class="h-8 w-48 rounded bg-muted"></div>
-                <div class="flex gap-2">
-                  <div class="h-11 w-24 rounded-md bg-muted"></div>
-                  <div class="h-11 w-28 rounded-md bg-muted"></div>
-                </div>
-              </Card.Footer>
-            </Card.Root>
-          {/each}
-        </div>
+        <AnnouncementListSkeleton />
       {:else}
-      {#each visible as item (item.id)}
-        {@const state = displayState(item, now)}
-        <Card.Root
-          ><Card.Header
-            ><div class="mb-2 flex flex-wrap items-center gap-2">
-              <Badge
-                variant={item.priority === "emergency"
-                  ? "destructive"
-                  : "secondary"}>{priorityLabels[item.priority]}</Badge
-              ><Badge variant={state === "กำลังแสดง" ? "default" : "outline"}
-                >{state}</Badge
-              >
-            </div>
-            <Card.Title>{item.title}</Card.Title><Card.Description
-              ><span class="flex items-center gap-1.5"
-                ><Globe aria-hidden="true" class="size-3.5" />{targetLabel(
-                  item.targets,
-                )}</span
-              ></Card.Description
-            ></Card.Header
-          ><Card.Content
-            ><p
-              class="line-clamp-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground"
-            >
-              {item.body}
-            </p>
-            <p class="mt-4 text-xs leading-relaxed text-muted-foreground">
-              {item.start_at
-                ? `เริ่ม ${formatDate(item.start_at)}`
-                : "เริ่มทันทีเมื่อเผยแพร่"} · {item.end_at
-                ? `ถึง ${formatDate(item.end_at)}`
-                : "ไม่กำหนดวันหมดอายุ"}
-            </p></Card.Content
-          ><Card.Footer class="flex-wrap justify-between gap-3"
-            ><span class="text-xs text-muted-foreground"
-              >เพิ่มโดย {item.expand?.created_by?.name || item.expand?.created_by?.email || item.created_by || '-'} · แก้ไขโดย {item.expand?.updated_by?.name || item.expand?.updated_by?.email || item.updated_by || '-'}<br />อนุมัติโดย {item.expand?.approved_by?.name || item.expand?.approved_by?.email || item.approved_by || '-'}{item.approved_at ? ` · ${formatDate(item.approved_at)}` : ''}<br />แก้ไขล่าสุด {formatDate(item.updated)}</span
-            >
-            <div class="flex flex-wrap gap-2">
-              <Button
-                variant="outline"
-                onclick={() => edit(item)}
+        {#each visible as item (item.id)}
+          <AnnouncementCard
+            {item}
+            {now}
+            bind:archivingId
+            onEdit={edit}
+            {formatDate}
+          />
+        {:else}<Empty.Root class="border border-dashed border-border bg-card"
+            ><Empty.Header
+              ><Empty.Media variant="icon"><Megaphone /></Empty.Media><Empty.Title
+                >{search || filter !== "all" || range !== "all"
+                  ? "ไม่พบประกาศที่ตรงกัน"
+                  : "เริ่มประกาศแรกของคุณ"}</Empty.Title
+              ><Empty.Description
+                >{search || filter !== "all" || range !== "all"
+                  ? "ลองเปลี่ยนคำค้นหา ช่วงเวลา หรือตัวกรองสถานะ"
+                  : "เขียนครั้งเดียว แล้วเผยแพร่ไปยังเว็บที่ต้องการ"}</Empty.Description
+              ></Empty.Header
+            ><Empty.Content
+              ><Button
+                onclick={() => edit(null)}
+                disabled={data.setupRequired || !!data.loadError}
                 class="min-h-11"
-                ><Pencil data-icon="inline-start" />แก้ไข</Button
-              >{#if item.status !== "archived"}<form
-                  method="POST"
-                  action="?/archive"
-                  use:enhance={() => {
-                    archivingId = item.id;
-                    return async ({ result, update }) => {
-                      try {
-                        await update();
-                        if (result.type === "success") {
-                          const msg =
-                            result.data && typeof result.data === "object" && "message" in result.data
-                              ? String(result.data.message || "")
-                              : "";
-                          toast.success(msg || "ปิดประกาศแล้ว");
-                        } else if (result.type === "failure") {
-                          const msg =
-                            result.data && typeof result.data === "object" && "message" in result.data
-                              ? String(result.data.message || "")
-                              : "";
-                          toast.error(msg || "ปิดประกาศไม่สำเร็จ");
-                        } else if (result.type === "error") {
-                          toast.error("เกิดข้อผิดพลาดในการปิดประกาศ");
-                        }
-                      } finally {
-                        archivingId = null;
-                      }
-                    };
-                  }}
-                >
-                  <input type="hidden" name="id" value={item.id} /><input
-                    type="hidden"
-                    name="revision"
-                    value={item.revision}
-                  /><Button
-                    type="submit"
-                    variant="ghost"
-                    disabled={archivingId === item.id}
-                    class="min-h-11"
-                    >{#if archivingId === item.id}<Spinner
-                        data-icon="inline-start"
-                      />{:else}<Archive data-icon="inline-start" />{/if}ปิดประกาศ</Button
-                  >
-                </form>{/if}
-            </div></Card.Footer
-          ></Card.Root
-        >
-      {:else}<Empty.Root class="border border-dashed border-border bg-card"
-          ><Empty.Header
-            ><Empty.Media variant="icon"><Megaphone /></Empty.Media><Empty.Title
-              >{search || filter !== "all" || range !== "all"
-                ? "ไม่พบประกาศที่ตรงกัน"
-                : "เริ่มประกาศแรกของคุณ"}</Empty.Title
-            ><Empty.Description
-              >{search || filter !== "all" || range !== "all"
-                ? "ลองเปลี่ยนคำค้นหา ช่วงเวลา หรือตัวกรองสถานะ"
-                : "เขียนครั้งเดียว แล้วเผยแพร่ไปยังเว็บที่ต้องการ"}</Empty.Description
-            ></Empty.Header
-          ><Empty.Content
-            ><Button
-              onclick={() => edit(null)}
-              disabled={data.setupRequired || !!data.loadError}
-              class="min-h-11"
-              ><Plus data-icon="inline-start" />สร้างประกาศใหม่</Button
-            ></Empty.Content
-          ></Empty.Root
-        >{/each}
+                ><Plus data-icon="inline-start" />สร้างประกาศใหม่</Button
+              ></Empty.Content
+            ></Empty.Root
+          >{/each}
       {/if}
     </section>
     <aside class="flex flex-col gap-4">

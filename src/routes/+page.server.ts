@@ -2,14 +2,23 @@ import { error, fail, redirect } from "@sveltejs/kit";
 import { randomUUID } from "node:crypto";
 import { validateAnnouncement } from "$lib/validation.mjs";
 import { getAdmin, writeAdminAction } from "$lib/server/pocketbase-admin";
+import { logError } from "$lib/server/error";
 import type { Announcement, AnnouncementRead } from "$lib/types";
 import type { Actions, PageServerLoad } from "./$types";
-function requireAdmin(user: App.Locals["user"]) {
+
+function requireAdmin(user: App.Locals["user"], requestId?: string) {
   if (!user) redirect(303, "/login");
-  if (!user.isAdmin) error(403, "บัญชีนี้ไม่มีสิทธิ์จัดการประกาศ");
+  if (!user.isAdmin) {
+    error(403, {
+      message: "บัญชีนี้ไม่มีสิทธิ์จัดการประกาศ",
+      code: "FORBIDDEN",
+      requestId,
+    });
+  }
 }
+
 export const load: PageServerLoad = async ({ locals }) => {
-  requireAdmin(locals.user);
+  requireAdmin(locals.user, locals.requestId);
   const loadedAt = new Date().toISOString();
   let items: Announcement[] = [];
   try {
@@ -21,6 +30,16 @@ export const load: PageServerLoad = async ({ locals }) => {
       });
   } catch (cause) {
     const status = (cause as { status?: number }).status;
+    logError("Failed to load announcements", {
+      level: status === 404 ? "warn" : "error",
+      code:
+        status === 404
+          ? "ANNOUNCEMENTS_COLLECTION_MISSING"
+          : "ANNOUNCEMENTS_LOAD_FAILED",
+      status,
+      requestId: locals.requestId,
+      cause,
+    });
     return {
       items: [] as Announcement[],
       reads: [] as AnnouncementRead[],
@@ -45,8 +64,14 @@ export const load: PageServerLoad = async ({ locals }) => {
         fields: "id,announcement,revision,site,user,viewer_hash,created",
       });
     readsConfigured = true;
-  } catch {
+  } catch (cause) {
     // Gracefully handle missing announcement_reads collection or restricted access
+    logError("Unable to load announcement_reads statistics", {
+      level: "warn",
+      code: "READS_LOAD_FAILED",
+      requestId: locals.requestId,
+      cause,
+    });
     reads = [];
     readsConfigured = false;
   }
@@ -59,7 +84,14 @@ export const load: PageServerLoad = async ({ locals }) => {
         sort: "name",
         fields: "id,name",
       });
-  } catch {}
+  } catch (cause) {
+    logError("Failed to load services list", {
+      level: "warn",
+      code: "SERVICES_LOAD_FAILED",
+      requestId: locals.requestId,
+      cause,
+    });
+  }
 
   return {
     items,
@@ -73,7 +105,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 };
 export const actions: Actions = {
   save: async ({ request, locals }) => {
-    requireAdmin(locals.user);
+    requireAdmin(locals.user, locals.requestId);
     const form = await request.formData();
     const id = String(form.get("id") || ""),
       revision = String(form.get("revision") || "");
@@ -143,7 +175,14 @@ export const actions: Actions = {
             }
           }
         }
-      } catch {}
+      } catch (cause) {
+        logError("Failed to resolve target_services relation", {
+          level: "warn",
+          code: "TARGET_SERVICES_RESOLVE_FAILED",
+          requestId: locals.requestId,
+          cause,
+        });
+      }
 
       if (id) {
         const current = await locals.pb
@@ -204,7 +243,11 @@ export const actions: Actions = {
           });
       }
     } catch (cause) {
-      console.error("Failed to save announcement:", cause);
+      logError("Failed to save announcement", {
+        code: "ANNOUNCEMENT_SAVE_FAILED",
+        requestId: locals.requestId,
+        cause,
+      });
       return fail(502, {
         ok: false,
         id,
@@ -222,7 +265,7 @@ export const actions: Actions = {
     };
   },
   archive: async ({ request, locals }) => {
-    requireAdmin(locals.user);
+    requireAdmin(locals.user, locals.requestId);
     const form = await request.formData();
     const id = String(form.get("id") || ""),
       revision = String(form.get("revision") || "");
@@ -250,7 +293,11 @@ export const actions: Actions = {
         targetLabel: item.title,
       });
     } catch (cause) {
-      console.error("Failed to archive announcement:", cause);
+      logError("Failed to archive announcement", {
+        code: "ANNOUNCEMENT_ARCHIVE_FAILED",
+        requestId: locals.requestId,
+        cause,
+      });
       return fail(502, {
         ok: false,
         message: "ปิดประกาศไม่ได้ กรุณาลองอีกครั้ง",

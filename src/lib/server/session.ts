@@ -2,6 +2,7 @@ import PocketBase from "pocketbase";
 import { env } from "$env/dynamic/private";
 import type { RequestEvent } from "@sveltejs/kit";
 import { getUserRoles, isAnnouncementsAdmin } from "$lib/roles";
+import { logError } from "$lib/server/error";
 
 export const AUTH_COOKIE = "announcements_auth";
 
@@ -13,7 +14,13 @@ export function createPb(event: RequestEvent) {
       event.request.headers.get("cookie") || "",
       AUTH_COOKIE,
     );
-  } catch {
+  } catch (cause) {
+    logError("Failed to parse auth cookie; clearing auth store", {
+      level: "warn",
+      code: "AUTH_COOKIE_INVALID",
+      cause,
+      event,
+    });
     pb.authStore.clear();
   }
   return pb;
