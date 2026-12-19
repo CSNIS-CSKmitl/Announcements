@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { Button } from "$lib/components/ui/button";
-  import { Badge } from "$lib/components/ui/badge";
+  import { Button } from "#lib/components/ui/button";
+  import { Badge } from "#lib/components/ui/badge";
   import { Eye, ExternalLink } from "@lucide/svelte";
-  import { priorityLabels } from "$lib/types";
+  import { priorityLabels } from "#lib/types";
 
   let {
     priority,

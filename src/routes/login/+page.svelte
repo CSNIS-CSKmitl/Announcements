@@ -1,14 +1,14 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import * as Card from "$lib/components/ui/card";
-  import * as Field from "$lib/components/ui/field";
-  import * as Alert from "$lib/components/ui/alert";
-  import { Input } from "$lib/components/ui/input";
-  import { Button } from "$lib/components/ui/button";
-  import { Spinner } from "$lib/components/ui/spinner";
+  import * as Card from "#lib/components/ui/card";
+  import * as Field from "#lib/components/ui/field";
+  import * as Alert from "#lib/components/ui/alert";
+  import { Input } from "#lib/components/ui/input";
+  import { Button } from "#lib/components/ui/button";
+  import { Spinner } from "#lib/components/ui/spinner";
   import { ShieldCheck, ArrowRight } from "@lucide/svelte";
-  import { toast } from "$lib/toast";
-  import { extractErrorMessage } from "$lib/error";
+  import { toast } from "#lib/toast";
+  import { extractErrorMessage } from "#lib/error";
   import type { PageData, ActionData } from "./$types";
   let { data, form }: { data: PageData; form: ActionData } = $props();
   let pending = $state(false);

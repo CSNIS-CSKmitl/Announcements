@@ -1,18 +1,18 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import * as Card from "$lib/components/ui/card";
-  import { Button } from "$lib/components/ui/button";
-  import { Badge } from "$lib/components/ui/badge";
-  import { Spinner } from "$lib/components/ui/spinner";
-  import { toast } from "$lib/toast";
-  import { extractErrorMessage } from "$lib/error";
+  import * as Card from "#lib/components/ui/card";
+  import { Button } from "#lib/components/ui/button";
+  import { Badge } from "#lib/components/ui/badge";
+  import { Spinner } from "#lib/components/ui/spinner";
+  import { toast } from "#lib/toast";
+  import { extractErrorMessage } from "#lib/error";
   import { Pencil, Archive, Globe } from "@lucide/svelte";
   import {
     displayState,
     targetLabel,
     priorityLabels,
     type Announcement,
-  } from "$lib/types";
+  } from "#lib/types";
 
   let {
     item,

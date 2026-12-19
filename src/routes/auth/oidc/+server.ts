@@ -1,5 +1,5 @@
 import { error, redirect } from "@sveltejs/kit";
-import { logError } from "$lib/server/error";
+import { logError } from "#lib/server/error";
 import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = async (event) => {

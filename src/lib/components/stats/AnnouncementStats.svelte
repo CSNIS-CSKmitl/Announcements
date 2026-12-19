@@ -1,6 +1,6 @@
 ﻿<script lang="ts">
-  import * as Card from '$lib/components/ui/card';
-  import { Button } from '$lib/components/ui/button';
+  import * as Card from '#lib/components/ui/card';
+  import { Button } from '#lib/components/ui/button';
   import {
     AlertTriangle,
     Archive,
@@ -16,8 +16,8 @@
     calculateAnnouncementStats,
     type DrilldownFilter,
     type TimeRange
-  } from '$lib/stats.mjs';
-  import { type Announcement, type AnnouncementRead } from '$lib/types';
+  } from '#lib/stats.mjs';
+  import { type Announcement, type AnnouncementRead } from '#lib/types';
   import StatsHeaderBar from './StatsHeaderBar.svelte';
   import StatsOverviewGrid from './StatsOverviewGrid.svelte';
 

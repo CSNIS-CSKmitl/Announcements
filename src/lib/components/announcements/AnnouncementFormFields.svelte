@@ -1,9 +1,9 @@
 <script lang="ts">
-  import * as Field from "$lib/components/ui/field";
-  import * as Select from "$lib/components/ui/select";
-  import { Input } from "$lib/components/ui/input";
-  import { Textarea } from "$lib/components/ui/textarea";
-  import { sites, priorityLabels } from "$lib/types";
+  import * as Field from "#lib/components/ui/field";
+  import * as Select from "#lib/components/ui/select";
+  import { Input } from "#lib/components/ui/input";
+  import { Textarea } from "#lib/components/ui/textarea";
+  import { sites, priorityLabels } from "#lib/types";
 
   let {
     title = $bindable(""),

@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { Button } from '$lib/components/ui/button';
+  import { Button } from '#lib/components/ui/button';
   import { RefreshCw } from '@lucide/svelte';
-  import { TIME_RANGES, type TimeRange } from '$lib/stats.mjs';
-  import { toast } from '$lib/toast';
+  import { TIME_RANGES, type TimeRange } from '#lib/stats.mjs';
+  import { toast } from '#lib/toast';
 
   let {
     range = $bindable<TimeRange>('all'),

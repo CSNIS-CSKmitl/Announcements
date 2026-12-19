@@ -1,8 +1,8 @@
 import { error, redirect } from "@sveltejs/kit";
-import { env } from "$env/dynamic/private";
-import { getAdmin } from "$lib/server/pocketbase-admin";
-import { resolveUser, persistSession } from "$lib/server/session";
-import { logError } from "$lib/server/error";
+import { env } from "node:process";
+import { getAdmin } from "#lib/server/pocketbase-admin";
+import { resolveUser, persistSession } from "#lib/server/session";
+import { logError } from "#lib/server/error";
 import type { RequestHandler } from "./$types";
 
 const DEFAULT_USER_TYPE_ID = "000000000000001";

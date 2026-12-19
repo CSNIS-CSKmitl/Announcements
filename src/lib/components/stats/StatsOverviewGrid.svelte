@@ -1,12 +1,12 @@
 <script lang="ts">
-  import * as Card from '$lib/components/ui/card';
-  import { Badge } from '$lib/components/ui/badge';
+  import * as Card from '#lib/components/ui/card';
+  import { Badge } from '#lib/components/ui/badge';
   import { BarChart3, Eye, Globe, type Megaphone } from '@lucide/svelte';
   import {
     calculateAnnouncementStats,
     KNOWN_SITES,
     type DrilldownFilter
-  } from '$lib/stats.mjs';
+  } from '#lib/stats.mjs';
 
   type StatCardItem = {
     key: DrilldownFilter;

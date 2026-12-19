@@ -1,7 +1,7 @@
 import { json } from "@sveltejs/kit";
 import { createHash } from "node:crypto";
-import { getAdmin, sourceIp } from "$lib/server/pocketbase-admin";
-import { jsonErrorResponse, logError } from "$lib/server/error";
+import { getAdmin, sourceIp } from "#lib/server/pocketbase-admin";
+import { jsonErrorResponse, logError } from "#lib/server/error";
 import type { RequestHandler } from "./$types";
 
 const SITE_ID_MAP: Record<string, string> = {

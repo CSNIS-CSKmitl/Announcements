@@ -1,8 +1,8 @@
 import PocketBase from "pocketbase";
-import { env } from "$env/dynamic/private";
+import { env } from "node:process";
 import type { RequestEvent } from "@sveltejs/kit";
 import { resolveClientIp } from "./client-ip.mjs";
-import { logError } from "$lib/server/error";
+import { logError } from "#lib/server/error";
 
 let admin: PocketBase | null = null;
 let authenticatedAt = 0;

@@ -1,8 +1,8 @@
 import PocketBase from "pocketbase";
-import { env } from "$env/dynamic/private";
+import { env } from "node:process";
 import type { RequestEvent } from "@sveltejs/kit";
-import { getUserRoles, isAnnouncementsAdmin } from "$lib/roles";
-import { logError } from "$lib/server/error";
+import { getUserRoles, isAnnouncementsAdmin } from "#lib/roles";
+import { logError } from "#lib/server/error";
 
 export const AUTH_COOKIE = "announcements_auth";
 

@@ -1,9 +1,9 @@
 import { error, fail, redirect } from "@sveltejs/kit";
 import { randomUUID } from "node:crypto";
-import { validateAnnouncement } from "$lib/validation.mjs";
-import { getAdmin, writeAdminAction } from "$lib/server/pocketbase-admin";
-import { logError } from "$lib/server/error";
-import type { Announcement, AnnouncementRead } from "$lib/types";
+import { validateAnnouncement } from "#lib/validation.mjs";
+import { getAdmin, writeAdminAction } from "#lib/server/pocketbase-admin";
+import { logError } from "#lib/server/error";
+import type { Announcement, AnnouncementRead } from "#lib/types";
 import type { Actions, PageServerLoad } from "./$types";
 
 function requireAdmin(user: App.Locals["user"], requestId?: string) {

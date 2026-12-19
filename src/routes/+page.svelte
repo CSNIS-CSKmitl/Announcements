@@ -1,27 +1,27 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { invalidateAll } from "$app/navigation";
-  import * as Card from "$lib/components/ui/card";
-  import * as Alert from "$lib/components/ui/alert";
-  import * as Empty from "$lib/components/ui/empty";
-  import * as Select from "$lib/components/ui/select";
-  import { Input } from "$lib/components/ui/input";
-  import { Button } from "$lib/components/ui/button";
-  import { toast } from "$lib/toast";
-  import { extractErrorMessage } from "$lib/error";
+  import * as Card from "#lib/components/ui/card";
+  import * as Alert from "#lib/components/ui/alert";
+  import * as Empty from "#lib/components/ui/empty";
+  import * as Select from "#lib/components/ui/select";
+  import { Input } from "#lib/components/ui/input";
+  import { Button } from "#lib/components/ui/button";
+  import { toast } from "#lib/toast";
+  import { extractErrorMessage } from "#lib/error";
   import { Plus, RefreshCw, Megaphone } from "@lucide/svelte";
   import {
     AnnouncementEditor,
     AnnouncementCard,
     AnnouncementListSkeleton,
-  } from "$lib/components/announcements";
-  import { AnnouncementStats } from "$lib/components/stats";
+  } from "#lib/components/announcements";
+  import { AnnouncementStats } from "#lib/components/stats";
   import {
     filterAnnouncements,
     type DrilldownFilter,
     type TimeRange,
-  } from "$lib/stats.mjs";
-  import type { Announcement } from "$lib/types";
+  } from "#lib/stats.mjs";
+  import type { Announcement } from "#lib/types";
   import type { PageData, ActionData } from "./$types";
 
   let { data, form }: { data: PageData; form: ActionData } = $props();

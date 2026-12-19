@@ -1,6 +1,6 @@
 import { fail, redirect } from "@sveltejs/kit";
-import { resolveUser, persistSession } from "$lib/server/session";
-import { logError } from "$lib/server/error";
+import { resolveUser, persistSession } from "#lib/server/session";
+import { logError } from "#lib/server/error";
 import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ locals }) => {

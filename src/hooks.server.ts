@@ -3,13 +3,13 @@ import {
   resolveUser,
   persistSession,
   AUTH_COOKIE,
-} from "$lib/server/session";
+} from "#lib/server/session";
 import {
   createHandleError,
   generateRequestId,
   logError,
-} from "$lib/server/error";
-import type { Handle } from "@sveltejs/kit";
+} from "#lib/server/error";
+import type { Handle } from "@sveltejs/kit/hooks";
 
 export const handle: Handle = async ({ event, resolve }) => {
   const incomingRequestId = event.request.headers.get("x-request-id")?.trim();

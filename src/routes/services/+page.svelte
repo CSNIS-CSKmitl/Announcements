@@ -12,18 +12,18 @@
     Printer,
     RefreshCw,
   } from "@lucide/svelte";
-  import { Button } from "$lib/components/ui/button";
-  import { Input } from "$lib/components/ui/input";
-  import { Badge } from "$lib/components/ui/badge";
+  import { Button } from "#lib/components/ui/button";
+  import { Input } from "#lib/components/ui/input";
+  import { Badge } from "#lib/components/ui/badge";
   import {
     Card,
     CardContent,
     CardFooter,
     CardHeader,
     CardTitle,
-  } from "$lib/components/ui/card";
-  import { toast } from "$lib/toast";
-  import { extractErrorMessage } from "$lib/error";
+  } from "#lib/components/ui/card";
+  import { toast } from "#lib/toast";
+  import { extractErrorMessage } from "#lib/error";
 
   type Service = {
     name: string;

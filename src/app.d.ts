@@ -1,5 +1,5 @@
 import type PocketBase from "pocketbase";
-import type { AdminUser } from "$lib/types";
+import type { AdminUser } from "#lib/types";
 declare global {
   namespace App {
     interface Error {

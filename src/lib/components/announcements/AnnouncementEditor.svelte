@@ -1,14 +1,14 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import * as Dialog from "$lib/components/ui/dialog";
-  import * as Alert from "$lib/components/ui/alert";
-  import { Button } from "$lib/components/ui/button";
-  import { Spinner } from "$lib/components/ui/spinner";
+  import * as Dialog from "#lib/components/ui/dialog";
+  import * as Alert from "#lib/components/ui/alert";
+  import { Button } from "#lib/components/ui/button";
+  import { Spinner } from "#lib/components/ui/spinner";
   import { Send, Save } from "@lucide/svelte";
-  import { type Announcement } from "$lib/types";
-  import { safeUrl } from "$lib/validation.mjs";
-  import { toast } from "$lib/toast";
-  import { extractErrorMessage } from "$lib/error";
+  import { type Announcement } from "#lib/types";
+  import { safeUrl } from "#lib/validation.mjs";
+  import { toast } from "#lib/toast";
+  import { extractErrorMessage } from "#lib/error";
   import AnnouncementFormFields from "./AnnouncementFormFields.svelte";
   import AnnouncementPreview from "./AnnouncementPreview.svelte";
 
