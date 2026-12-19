@@ -53,8 +53,8 @@ export async function writeAdminAction(input: {
 
 export async function getAdmin(): Promise<PocketBase | null> {
   const url = env.POCKETBASE_URL || "http://192.168.15.14:8080";
-  const email = env.PB_ADMIN_EMAIL || "log@cskmitl.com";
-  const password = env.PB_ADMIN_PASSWORD || "log@cskmitl.com";
+  const email = env.PB_ADMIN_EMAIL || "";
+  const password = env.PB_ADMIN_PASSWORD || "";
   if (!email || !password) return null;
   if (admin?.authStore.isValid && Date.now() - authenticatedAt < AUTH_TTL_MS)
     return admin;
