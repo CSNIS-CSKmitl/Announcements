@@ -7,11 +7,14 @@
   import { LogOut, CheckCircle2, AlertCircle, Info, X } from '@lucide/svelte';
   import { Button } from '#lib/components/ui/button';
   import { toast } from '#lib/toast';
+  import { initGlobalUiFeedback } from '#lib/ui-feedback';
   import type { LayoutData } from './$types';
   import type { Snippet } from 'svelte';
   import { LegalConsent } from '#lib/components/legal';
   let { data, children }: { data: LayoutData; children: Snippet } = $props();
   let isLegalPage = $derived(['/privacy', '/terms'].includes(page.url.pathname.replace(/\/$/, '')));
+
+  $effect(() => initGlobalUiFeedback((msg) => toast.error(msg)));
 
   onNavigate((navigation) => {
     if (typeof document === 'undefined' || !document.startViewTransition) return;
