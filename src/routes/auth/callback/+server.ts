@@ -50,6 +50,7 @@ async function ensureOidcRole(record: any, meta?: Record<string, any>) {
         identity = (await res.json().catch(() => identity)) as Record<string, any>;
       }
     }
+    if (identity && identity.email_verified === false) return;
     const claimed = String(
       identity?.profile?.role ?? identity?.role ?? current?.iam_role ?? "",
     )
