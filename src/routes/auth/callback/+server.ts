@@ -1,4 +1,8 @@
 import { error, redirect } from "@sveltejs/kit";
+import {
+  isAdminOrSuperadmin,
+  syncMissingStaffNames,
+} from "#lib/server/iam-staff-sync";
 import { env } from "node:process";
 import { getAdmin } from "#lib/server/pocketbase-admin";
 import { resolveUser, persistSession } from "#lib/server/session";
@@ -152,6 +156,9 @@ export const GET: RequestHandler = async (event) => {
       code: "FORBIDDEN",
       requestId,
     });
+  }
+  if (isAdminOrSuperadmin(authData.record as Record<string, any>)) {
+    void syncMissingStaffNames(getAdmin);
   }
   persistSession(event);
   redirect(303, "/");
