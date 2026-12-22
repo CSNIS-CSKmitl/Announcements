@@ -53,5 +53,13 @@ export const GET: RequestHandler = async (event) => {
       maxAge: 600,
     },
   );
-  redirect(303, provider.authURL + encodeURIComponent(redirectUrl));
+  const targetUrl = new URL(provider.authURL + encodeURIComponent(redirectUrl));
+  if (targetUrl.protocol !== "https:" && targetUrl.protocol !== "http:") {
+    error(502, {
+      message: "ที่อยู่ระบบเข้าสู่ระบบ OIDC ไม่ถูกต้อง",
+      code: "OIDC_INVALID_URL",
+      requestId,
+    });
+  }
+  redirect(303, targetUrl.toString(), { external: [targetUrl.origin] });
 };
