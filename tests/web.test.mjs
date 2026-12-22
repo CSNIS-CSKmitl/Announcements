@@ -67,7 +67,7 @@ test("production manager verifies roles, publishing, validation, revision checks
           password: "demo-test-only",
         })
       ).status,
-      403,
+      401,
     );
     const forged = `announcements_auth=${encodeURIComponent(JSON.stringify({ token: mock.token(mock.users.member), record: { ...mock.users.member, expand: { user_type: { type: "admin" } } } }))}`;
     assert.equal((await post("/?/save", values, forged)).status, 403);

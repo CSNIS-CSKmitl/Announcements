@@ -36,11 +36,42 @@ export const handle: Handle = async ({ event, resolve }) => {
       event.cookies.delete(AUTH_COOKIE, { path: "/" });
     }
   }
+  if (
+    event.locals.user?.hasInvalidRole &&
+    event.url.pathname !== "/logout" &&
+    event.url.pathname !== "/auth/callback" &&
+    (event.url.pathname.startsWith("/api/") || event.request.method !== "GET")
+  ) {
+    return new Response(
+      JSON.stringify({
+        error: {
+          code: "INVALID_ROLE_CONFIGURATION",
+          message:
+            "Role ของบัญชีไม่ถูกต้อง กรุณาติดต่อผู้ดูแลระบบเพื่อเพิ่มบทบาทหลักให้บัญชี",
+          requestId,
+        },
+      }),
+      {
+        status: 403,
+        headers: {
+          "content-type": "application/json",
+          "x-request-id": requestId,
+        },
+      },
+    );
+  }
+
   const response = await resolve(event);
   response.headers.set("x-request-id", requestId);
   response.headers.set("Cache-Control", "no-store");
+  response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.headers.set(
+    "Permissions-Policy",
+    "camera=(), microphone=(), geolocation=()",
+  );
+  response.headers.set("Content-Security-Policy", "frame-ancestors 'none'");
   return response;
 };
 

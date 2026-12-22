@@ -13,7 +13,6 @@ const DEFAULT_USER_TYPE_ID = "000000000000001";
 const DEFAULT_OIDC_USERINFO_URL =
   "https://api.science.kmitl.ac.th/iam/oidc2/userinfo";
 const ROLE_MAP: Record<string, string> = {
-  admin: "000000000000000",
   student: "000000000000001",
   students: "000000000000001",
   teacher: "000000000000002",
@@ -21,12 +20,6 @@ const ROLE_MAP: Record<string, string> = {
   guest: "000000000000003",
   guests: "000000000000003",
   staff: "000000000000004",
-  head: "000000000000005",
-  super_admin: "000000000000009",
-  superadmin: "000000000000009",
-  reporter: "000000000000010",
-  csnis_member: "000000000000011",
-  head_csnis: "000000000000012",
 };
 
 async function ensureOidcRole(record: any, meta?: Record<string, any>) {
@@ -149,6 +142,10 @@ export const GET: RequestHandler = async (event) => {
     });
     return null;
   });
+  if (user?.hasInvalidRole) {
+    persistSession(event);
+    redirect(303, "/");
+  }
   if (!user?.isAdmin) {
     event.locals.pb.authStore.clear();
     error(403, {

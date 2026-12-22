@@ -66,6 +66,23 @@ function addIdRole(id: string, set: Set<string>) {
     set.add("super_admin");
   }
   if (id === "000000000000010") set.add("reporter");
+  if (id === "000000000000011") set.add("csnis_member");
+  if (id === "000000000000012") set.add("head_csnis");
+}
+
+export const NON_STANDALONE_ROLES = new Set([
+  "admin",
+  "head",
+  "csnis_member",
+  "reporter",
+  "head_csnis",
+]);
+
+export function hasInvalidRoleConfiguration(user: any): boolean {
+  if (!user) return false;
+  const roles = getUserRoles(user).filter((r) => !isRawRoleId(r));
+  if (roles.length === 0) return false;
+  return roles.every((r) => NON_STANDALONE_ROLES.has(r));
 }
 
 export function hasRole(record: any, ...targetRoles: string[]): boolean {
@@ -131,7 +148,7 @@ export function formatDisplayRole(userOrRoles: any): DisplayRole {
 
 export function isAnnouncementsAdmin(user: any): boolean {
   if (!user) return false;
-  if (user.email === "log@cskmitl.com") return true;
+  if (hasInvalidRoleConfiguration(user)) return false;
   const roles = getUserRoles(user);
   return (
     roles.includes("admin") ||

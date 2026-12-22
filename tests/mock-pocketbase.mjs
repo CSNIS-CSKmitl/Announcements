@@ -11,8 +11,17 @@ export async function startMock(port = 0) {
         collectionName: "users",
         email: `${role}@example.test`,
         name: `Test ${role}`,
-        user_type: `${role}role`,
-        expand: { user_type: { id: `${role}role`, type: role } },
+        user_type:
+          role === "admin" ? [`${role}role`, "staffrole"] : `${role}role`,
+        expand: {
+          user_type:
+            role === "admin"
+              ? [
+                  { id: `${role}role`, type: role },
+                  { id: "staffrole", type: "staff" },
+                ]
+              : { id: `${role}role`, type: role },
+        },
       },
     ]),
   );

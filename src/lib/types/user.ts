@@ -8,4 +8,5 @@ export interface AdminUser {
   role?: UserRole;
   roles?: string[];
   isAdmin: boolean;
+  hasInvalidRole?: boolean;
 }

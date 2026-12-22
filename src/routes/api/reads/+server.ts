@@ -71,7 +71,30 @@ export const GET: RequestHandler = async (event) => {
   }
 };
 
+const readRateLimit = new Map<string, { count: number; resetAt: number }>();
+function checkReadRateLimit(key: string): boolean {
+  const now = Date.now();
+  const entry = readRateLimit.get(key);
+  if (!entry || now > entry.resetAt) {
+    if (readRateLimit.size > 5000) {
+      for (const [k, v] of readRateLimit) {
+        if (now > v.resetAt) readRateLimit.delete(k);
+      }
+    }
+    readRateLimit.set(key, { count: 1, resetAt: now + 60_000 });
+    return true;
+  }
+  if (entry.count >= 30) return false;
+  entry.count += 1;
+  return true;
+}
+
 export const POST: RequestHandler = async (event) => {
+  const ip = sourceIp(event);
+  if (!checkReadRateLimit(event.locals.user?.id || ip)) {
+    return json({ ok: false, recorded: false }, { status: 429 });
+  }
+
   let payload: Record<string, unknown> = {};
   try {
     payload = (await event.request.json()) as Record<string, unknown>;
@@ -92,13 +115,9 @@ export const POST: RequestHandler = async (event) => {
   const rawSite = String(payload.site || "initd")
     .trim()
     .toLowerCase();
-  const site =
-    SITE_ID_MAP[rawSite] ||
-    (/^[a-z0-9]{15}$/.test(rawSite) ? rawSite : SITE_ID_MAP["initd"]);
-  const user =
-    typeof payload.user === "string" && /^[a-z0-9]{15}$/.test(payload.user)
-      ? payload.user
-      : event.locals.user?.id || undefined;
+  const site = SITE_ID_MAP[rawSite] || SITE_ID_MAP["initd"];
+  // Never trust client-supplied user IDs; bind strictly to verified session user
+  const user = event.locals.user?.id || undefined;
 
   if (!announcement || !/^[a-zA-Z0-9_-]{1,32}$/.test(announcement)) {
     return jsonErrorResponse({
@@ -109,11 +128,8 @@ export const POST: RequestHandler = async (event) => {
     });
   }
 
-  const rawViewer =
-    typeof payload.viewer_hash === "string" && payload.viewer_hash.trim()
-      ? payload.viewer_hash.trim()
-      : `${user || sourceIp(event)}:${event.request.headers.get("user-agent") || "unknown"}`;
-
+  // Always compute viewer_hash server-side from verified user or client IP + UA
+  const rawViewer = `${user || ip}:${event.request.headers.get("user-agent") || "unknown"}`;
   const viewer_hash = createHash("sha256")
     .update(rawViewer)
     .digest("hex")
@@ -128,27 +144,19 @@ export const POST: RequestHandler = async (event) => {
       ...(user ? { user } : {}),
       viewer_hash,
     });
-    return json({ ok: true, recorded: true, configured: true });
+    return json({ ok: true });
   } catch (cause) {
     const status = (cause as { status?: number })?.status;
-    // 404 = announcement_reads collection not yet set up; 400 = already recorded (unique index)
-    if (status === 404) {
-      logError("announcement_reads collection not yet set up", {
+    if (status === 404 || status === 400) {
+      logError("announcement_reads create skipped", {
         level: "warn",
-        code: "READS_COLLECTION_MISSING",
+        code: status === 404 ? "READS_COLLECTION_MISSING" : "READ_SKIPPED",
         status,
         cause,
         event,
       });
-      return json({ ok: true, recorded: false, configured: false });
-    }
-    if (status === 400) {
-      return json({
-        ok: true,
-        recorded: false,
-        duplicate: true,
-        configured: true,
-      });
+      // Uniform response to prevent relation ID oracle probing
+      return json({ ok: true });
     }
     return jsonErrorResponse({
       status: 500,

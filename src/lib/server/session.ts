@@ -1,7 +1,11 @@
 import PocketBase from "pocketbase";
 import { env } from "node:process";
 import type { RequestEvent } from "@sveltejs/kit";
-import { getUserRoles, isAnnouncementsAdmin } from "#lib/roles";
+import {
+  getUserRoles,
+  hasInvalidRoleConfiguration,
+  isAnnouncementsAdmin,
+} from "#lib/roles";
 import { logError } from "#lib/server/error";
 
 export const AUTH_COOKIE = "announcements_auth";
@@ -50,7 +54,8 @@ export async function resolveUser(pb: PocketBase) {
   if (!id) return null;
   const user = await pb.collection("users").getOne(id, { expand: "user_type" });
   const userRoles = getUserRoles(user);
-  const isAdmin = isAnnouncementsAdmin(user);
+  const hasInvalidRole = hasInvalidRoleConfiguration(user);
+  const isAdmin = !hasInvalidRole && isAnnouncementsAdmin(user);
 
   return {
     id,
@@ -60,5 +65,6 @@ export async function resolveUser(pb: PocketBase) {
     role: isAdmin ? ("admin" as const) : ("user" as const),
     roles: userRoles,
     isAdmin,
+    hasInvalidRole,
   };
 }

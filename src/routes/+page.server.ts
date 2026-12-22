@@ -8,6 +8,14 @@ import type { Actions, PageServerLoad } from "./$types";
 
 function requireAdmin(user: App.Locals["user"], requestId?: string) {
   if (!user) redirect(303, "/login");
+  if (user.hasInvalidRole) {
+    error(403, {
+      message:
+        "Role ของบัญชีไม่ถูกต้อง กรุณาติดต่อผู้ดูแลระบบเพื่อเพิ่มบทบาทหลักให้บัญชี",
+      code: "INVALID_ROLE_CONFIGURATION",
+      requestId,
+    });
+  }
   if (!user.isAdmin) {
     error(403, {
       message: "บัญชีนี้ไม่มีสิทธิ์จัดการประกาศ",
@@ -18,6 +26,17 @@ function requireAdmin(user: App.Locals["user"], requestId?: string) {
 }
 
 export const load: PageServerLoad = async ({ locals }) => {
+  if (locals.user?.hasInvalidRole) {
+    return {
+      items: [] as Announcement[],
+      reads: [] as AnnouncementRead[],
+      readsConfigured: false,
+      loadedAt: new Date().toISOString(),
+      setupRequired: false,
+      loadError: "",
+      services: [] as { id: string; name: string }[],
+    };
+  }
   requireAdmin(locals.user, locals.requestId);
   const loadedAt = new Date().toISOString();
   let items: Announcement[] = [];
